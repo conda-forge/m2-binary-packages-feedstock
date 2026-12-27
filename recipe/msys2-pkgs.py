@@ -234,7 +234,7 @@ sources_template = """
 
 meta += """
 build:
-  number: 11
+  number: 12
   noarch: generic
   dynamic_linking:
     overlinking_behavior: ignore
@@ -250,7 +250,7 @@ output_template = """
     build:
       noarch: generic
       script:
-        file: ${{ "install_pkg.bat" if build_platform in ["win-64", "win-arm64"] else "install_pkg.sh" }}{{ prefix_detection }}
+        file: ${{ "install_pkg.bat" if build_platform in ["win-64", "win-arm64"] else "install_pkg.sh" }}
     requirements:
       host:
 {{ host_depends }}
@@ -279,6 +279,11 @@ smoke_tests = {
         "brotli --output=compressed.br original.txt",
         "brotli --decompress --output=roundtrip.txt compressed.br",
         "fc /b original.txt roundtrip.txt",
+    ],
+    # The mount of Library/bin has to work in a prefix with spaces.
+    "filesystem": [
+        r'xcopy /e /i /q "%PREFIX%\Library" "a b\Library"',
+        r'call "a b\Library\usr\bin\cygpath.exe" -u "%CD%\a b\Library\bin" | findstr /c:/conda_bin',
     ],
 }
 
@@ -343,14 +348,6 @@ for pkg, (depends, spdx, desc, url, src_url) in seen.items():
     host_depends = depends.copy()
     host_depends += [f"conda-epoch ={date}"]
 
-    prefix_detection = ""
-    if pkg.lower() == "filesystem":
-      prefix_detection = """
-      prefix_detection:
-        force_file_type:
-          text:
-            - Library/etc/fstab"""
-
     tests = ""
     if pkg != "base":
         tests = '\n    tests:\n      - package_contents:\n          files:\n            - "Library/**"'
@@ -369,7 +366,6 @@ for pkg, (depends, spdx, desc, url, src_url) in seen.items():
         "summary": desc,
         "url": url,
         "sources": "\n".join(sources),
-        "prefix_detection": prefix_detection,
         "tests": tests,
     }
     

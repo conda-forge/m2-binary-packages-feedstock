@@ -34,10 +34,15 @@ if "%PKG_NAME%" == "m2-filesystem" (
   REM conversions.
   REM To prevent this we mount %LIBRARY_PREFIX%\bin to /conda_bin
   REM see https://cygwin.com/cygwin-ug-net/using.html#mount-table
+  REM A bind mount takes a POSIX path instead of the prefix, which may contain spaces.
+  REM fstab is read before %LIBRARY_PREFIX%\usr\bin is mounted to /bin, so /bin is
+  REM still %LIBRARY_PREFIX%\bin here.
+  REM With "bind" as the only option the mount inherits "noacl" from / and .bat files
+  REM lose their executable bit. "override" prevents that and has no effect of its own here.
   setlocal EnableDelayedExpansion
   set LF=^
 
 
   REM Keep the 2 empty lines above so LF is set to linefeed character!
-  <nul (set/p=!LF!%LIBRARY_PREFIX:\=/%/bin /conda_bin ntfs auto!LF!) >> %LIBRARY_PREFIX%\etc\fstab || call;
+  <nul (set/p=!LF!/bin /conda_bin none bind,override!LF!) >> %LIBRARY_PREFIX%\etc\fstab || call;
 )

@@ -21,5 +21,6 @@ if [[ "${PKG_NAME}" == "m2-ca-certificates" ]]; then
 fi
 
 if [[ "${PKG_NAME}" == "m2-filesystem" ]]; then
-  echo "${PREFIX}/Library/bin /conda_bin ntfs auto" >> "${PREFIX}/Library/etc/fstab"
+  # See install_pkg.bat
+  echo "/bin /conda_bin none bind,override" >> "${PREFIX}/Library/etc/fstab"
 fi
