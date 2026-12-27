@@ -54,6 +54,7 @@ The generated build wrapper copies the feedstock's `LICENSE.txt` to
 tracked in git; direct `rattler-build` invocations must supply it too.
 
 The recipe checks package contents and smoke-tests Bash, Make, Git, curl,
-autoconf, pkg-config, Perl's IO::Socket::IP, and a Brotli round trip. Cross-target
-repackaging on macOS/Linux can validate sources, patches, and dependency solving,
-but requires `--test skip` and does not replace native Windows tests.
+autoconf, pkg-config, Perl's IO::Socket::IP, a Brotli round trip, and the mount of
+`Library\bin` in a prefix with spaces. Cross-target repackaging on macOS/Linux can
+validate sources, patches, and dependency solving, but requires `--test skip` and
+does not replace native Windows tests.
